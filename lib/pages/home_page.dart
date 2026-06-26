@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:pertemuan10_2306050/models/product_model.dart';
 import 'package:pertemuan10_2306050/pages/product_detail_page.dart';
 import 'package:pertemuan10_2306050/pages/product_page.dart';
@@ -173,13 +174,14 @@ class _HomePageState extends State<HomePage> {
                     style: TextStyle(fontWeight: .bold),
                   ),
                   TextButton(
-                    onPressed: () {
-                      Navigator.push(
+                    onPressed: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const ProductPage(),
                         ),
                       );
+                      loadProducts(); // Refresh data setelah kembali dari ProductPage
                     },
                     child: Text("Lihat Selengkapnya"),
                   ),
@@ -216,6 +218,19 @@ class _HomePageState extends State<HomePage> {
                               subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  if (product.image != null && product.image!.isNotEmpty) ...[
+                                    const SizedBox(height: 5),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                      child: Image.memory(
+                                        base64Decode(product.image!),
+                                        height: 100,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 5),
                                   Text("Rp ${product.price}"),
                                   Text(product.description),
                                 ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:pertemuan10_2306050/models/product_model.dart';
 
 class ProductDetailPage extends StatelessWidget {
@@ -20,6 +21,18 @@ class ProductDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (product.image != null && product.image!.isNotEmpty) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.memory(
+                  base64Decode(product.image!),
+                  width: double.infinity,
+                  height: 250,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
             Text(
               product.name,
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
 import 'package:pertemuan10_2306050/models/product_model.dart';
 import 'package:pertemuan10_2306050/pages/product_detail_page.dart';
 import 'package:pertemuan10_2306050/widgets/product_card.dart';
@@ -54,6 +56,8 @@ class _ProductPageState extends State<ProductPage> {
   //show Form
   void showForm({ProductModel? product, int? index}) {
     final _formKey = GlobalKey<FormState>();
+    final ImagePicker _picker = ImagePicker();
+    String? imageBase64 = product?.image;
 
     TextEditingController nameController = TextEditingController(
       text: product?.name ?? "",
@@ -67,7 +71,19 @@ class _ProductPageState extends State<ProductPage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => StatefulBuilder(
+        builder: (context, setState) {
+          Future<void> pickImage() async {
+            final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+            if (image != null) {
+              final bytes = await image.readAsBytes();
+              setState(() {
+                imageBase64 = base64Encode(bytes);
+              });
+            }
+          }
+
+          return AlertDialog(
         title: Text(product == null ? "Tambahkan Produk" : "Edit Produk"),
 
         content: Form(
@@ -109,6 +125,19 @@ class _ProductPageState extends State<ProductPage> {
                   return null;
                 },
               ),
+              const SizedBox(height: 10),
+              imageBase64 != null && imageBase64!.isNotEmpty
+                  ? Image.memory(
+                      base64Decode(imageBase64!),
+                      height: 100,
+                      width: 100,
+                      fit: BoxFit.cover,
+                    )
+                  : const Icon(Icons.image, size: 100, color: Colors.grey),
+              ElevatedButton(
+                onPressed: pickImage,
+                child: const Text("Upload Gambar"),
+              ),
             ],
           ),
         ),
@@ -121,6 +150,7 @@ class _ProductPageState extends State<ProductPage> {
                   name: nameController.text,
                   description: descriptionController.text,
                   price: int.parse(priceController.text),
+                  image: imageBase64,
                 ); // ProductModel
 
                 if (product == null) {
@@ -135,6 +165,8 @@ class _ProductPageState extends State<ProductPage> {
             child: const Text("Simpan"),
           ), // ElevatedButton
         ],
+      );
+        },
       ),
     );
   }

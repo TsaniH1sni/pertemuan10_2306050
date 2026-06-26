@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:pertemuan10_2306050/models/product_model.dart';
 
 class ProductCard extends StatelessWidget {
@@ -35,33 +36,45 @@ class ProductCard extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start, 
           children: [
+            if (product.image != null && product.image!.isNotEmpty) ...[
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8.0),
+                child: Image.memory(
+                  base64Decode(product.image!),
+                  height: 100,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ],
             const SizedBox(height: 5), 
             Text("Rp ${product.price}"),
             Text(product.description),
           ],
         ),
         
-        leading: onEdit != null 
-          ? IconButton(
-              icon: const Icon(
-                Icons.edit,
-                color: Color.fromARGB(255, 16, 54, 175),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (onEdit != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.edit,
+                  color: Color.fromARGB(255, 16, 54, 175),
+                ),
+                onPressed: onEdit, 
               ),
-              // Panggil parameter onEdit
-              onPressed: onEdit, 
-            )
-          : null, 
-          
-        trailing: onDelete != null
-          ? IconButton(
-              icon: const Icon(
-                Icons.delete,
-                color: Colors.deepOrangeAccent,
+            if (onDelete != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.delete,
+                  color: Colors.deepOrangeAccent,
+                ),
+                onPressed: onDelete, 
               ),
-              // Panggil parameter onDelete
-              onPressed: onDelete, 
-            )
-          : null, 
+          ],
+        ), 
       ),
     );
   }
